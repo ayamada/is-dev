@@ -1,14 +1,15 @@
 {
   "name": "@tir.jp/is-dev",
-  "version": "1.0.0",
-  "description": "Lightweight environment detection and assertions optimized for tree-shaking and dead code elimination in bundlers like esbuild.",
+  "version": "1.1.0",
+  "description": "Lightweight environment detection and assertions optimized for tree-shaking and dead code elimination in bundlers like rolldown and esbuild.",
   "keywords": [
     "is-dev",
     "is-prod",
     "assertion",
     "tree-shaking",
     "dead-code-elimination",
-    "esbuild"
+    "esbuild",
+    "rolldown"
   ],
   "homepage": "https://github.com/ayamada/is-dev#readme",
   "bugs": {
@@ -25,7 +26,10 @@
     ".": "./index.mjs"
   },
   "files": [
-    "./index.mjs"
+    "README.md",
+    "package.json",
+    "index.mjs",
+    "CHANGELOG.md"
   ],
   "author": "ayamada",
   "contributors": [
@@ -34,5 +38,12 @@
   "license": "Zlib",
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "rolldown": "1.3.4"
+  },
+  "scripts": {
+    "test": "node tests/run-tests.mjs"
   }
 }
