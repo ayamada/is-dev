@@ -1,7 +1,5 @@
-// NB: IS_DEV も IS_PROD も定義されていない場合は isDev が真になる
-const _isDev = (typeof IS_DEV !== "undefined") ? IS_DEV : undefined;
-const _isProd = (typeof IS_PROD !== "undefined") ? IS_PROD : undefined;
-export const isDev = _isDev ?? ((_isProd !== undefined) ? !_isProd : !0);
+// NB: IS_DEV が定義されていない場合は isDev が真になる (IS_PROD は参照しない)
+export const isDev = (typeof IS_DEV !== "undefined") ? IS_DEV : !0;
 export const isProd = !isDev;
 
 
@@ -15,7 +13,7 @@ export const isProd = !isDev;
 //     残すことがあり、DCE が効かなくなってしまう。)
 
 export function assert(isOk, msg="assertion failed") {
-  if ((typeof IS_DEV !== "undefined") ? IS_DEV : ((typeof IS_PROD !== "undefined") ? !IS_PROD : !0)) {
+  if ((typeof IS_DEV !== "undefined") ? IS_DEV : !0) {
     if (!isOk) { throw new Error(msg); }
   }
 }
@@ -31,7 +29,7 @@ export function assert(isOk, msg="assertion failed") {
 //     注意点として、prod 版でも呼び出し側の `{ ...invalids }` は bundler で除去されない(DCEされない)。
 //     新規コードでは assertOnlyValidParams2 を使うこと。
 export function assertOnlyValidParams(invalids) {
-  if ((typeof IS_DEV !== "undefined") ? IS_DEV : ((typeof IS_PROD !== "undefined") ? !IS_PROD : !0)) {
+  if ((typeof IS_DEV !== "undefined") ? IS_DEV : !0) {
     if (Object.keys(invalids).length) {
       const msg = 'found invalid parameters';
       console.log(msg, invalids);
@@ -47,7 +45,7 @@ export function assertOnlyValidParams(invalids) {
 // const { foo, bar } = params || {}; // fooとbarは実際に参照したいパラメータ
 // assertOnlyValidParams2(params, ["foo", "bar"]); // もしparamsに規定以外のパラメータが含まれていたら、これは例外を起こす
 export function assertOnlyValidParams2(params, validKeys) {
-  if ((typeof IS_DEV !== "undefined") ? IS_DEV : ((typeof IS_PROD !== "undefined") ? !IS_PROD : !0)) {
+  if ((typeof IS_DEV !== "undefined") ? IS_DEV : !0) {
     if (params && typeof params === "object") {
       const invalids = {};
       for (const key of Object.keys(params)) {

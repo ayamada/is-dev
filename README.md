@@ -17,7 +17,7 @@ npm install @tir.jp/is-dev
 
 ### `isDev` and `isProd`
 
-Detects the current environment. It looks for `IS_DEV` or `IS_PROD` global variables (defined via bundler define plugins). If neither is defined, `isDev` defaults to `true`.
+Detects the current environment. It looks for the `IS_DEV` global variable (defined via bundler define plugins). If it is not defined, `isDev` defaults to `true`. `isProd` is always `!isDev`.
 
 ```javascript
 import { isDev, isProd } from '@tir.jp/is-dev';
@@ -28,7 +28,7 @@ if (isDev) {
 
 if (isProd) {
   // This block and the check itself can be eliminated in production
-  // if IS_DEV/IS_PROD are defined as constants.
+  // if IS_DEV is defined as a constant (IS_DEV=false).
 }
 ```
 
@@ -76,25 +76,21 @@ function myFunction(params) {
 
 ## Production Optimization
 
-To achieve full code elimination, define `IS_DEV` and `IS_PROD` as constants in your bundler configuration.
+To achieve full code elimination, define `IS_DEV` as `false` in your bundler configuration.
 
 ### rolldown example
 
 ```bash
-rolldown app.js --minify --transform.define=IS_DEV:false,IS_PROD:true --file=out.js
+rolldown app.js --minify --transform.define=IS_DEV:false --file=out.js
 ```
-
-With rolldown, `IS_DEV=false` alone is also enough to eliminate everything; both constants are recommended for clarity.
 
 ### esbuild example
 
 ```bash
-esbuild app.js --bundle --minify --define:IS_DEV=false --define:IS_PROD=true --outfile=out.js
+esbuild app.js --bundle --minify --define:IS_DEV=false --outfile=out.js
 ```
 
 In both cases, `isDev` becomes `false` at compile time, and all `isDev` blocks and `assert` calls will be removed from the final bundle.
-
-Note that if only `IS_DEV` (or only `IS_PROD`) is defined, the bundler can still statically determine the environment at the top level, but any environment checks inside the module that depend on the undefined constant (e.g. the other define) remain as runtime checks. Defining both constants is the most reliable approach.
 
 ## License
 

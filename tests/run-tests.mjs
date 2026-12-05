@@ -40,13 +40,13 @@ console.log("=== elimination checks (tests/fixture-app.mjs, tests/fixture-app-ol
 
 const APP_SCENARIOS = [
   // new spec (assertOnlyValidParams2)
-  { label: "esbuild  | new spec | IS_DEV=false IS_PROD=true (both)", entry: "tests/fixture-app.mjs", runner: esbuild, defines: ["IS_DEV=false", "IS_PROD=true"], devMustBeGone: true, legacy: false, note: null },
-  { label: "esbuild  | new spec | IS_DEV=false (single)", entry: "tests/fixture-app.mjs", runner: esbuild, defines: ["IS_DEV=false"], devMustBeGone: false, legacy: false, note: "known limitation: isProd remains a runtime reference (isDev/isProd derived from typeof checks); dev-mode block is not fully eliminated" },
-  { label: "rolldown | new spec | IS_DEV=false IS_PROD=true (both)", entry: "tests/fixture-app.mjs", runner: rolldown, defines: ["IS_DEV:false", "IS_PROD:true"], devMustBeGone: true, legacy: false, note: null },
+  { label: "esbuild  | new spec | IS_DEV=false + IS_PROD=true (IS_PROD ignored)", entry: "tests/fixture-app.mjs", runner: esbuild, defines: ["IS_DEV=false", "IS_PROD=true"], devMustBeGone: true, legacy: false, note: null },
+  { label: "esbuild  | new spec | IS_DEV=false (single)", entry: "tests/fixture-app.mjs", runner: esbuild, defines: ["IS_DEV=false"], devMustBeGone: true, legacy: false, note: null },
+  { label: "rolldown | new spec | IS_DEV=false + IS_PROD=true (IS_PROD ignored)", entry: "tests/fixture-app.mjs", runner: rolldown, defines: ["IS_DEV:false", "IS_PROD:true"], devMustBeGone: true, legacy: false, note: null },
   { label: "rolldown | new spec | IS_DEV=false (single)", entry: "tests/fixture-app.mjs", runner: rolldown, defines: ["IS_DEV:false"], devMustBeGone: true, legacy: false, note: null },
   // legacy spec (assertOnlyValidParams)
-  { label: "esbuild  | legacy spec | IS_DEV=false IS_PROD=true (both)", entry: "tests/fixture-app-old.mjs", runner: esbuild, defines: ["IS_DEV=false", "IS_PROD=true"], devMustBeGone: true, legacy: true, note: "known limitation: { ...invalids } rest spread is not eliminated by any bundler (see report)" },
-  { label: "rolldown | legacy spec | IS_DEV=false IS_PROD=true (both)", entry: "tests/fixture-app-old.mjs", runner: rolldown, defines: ["IS_DEV:false", "IS_PROD:true"], devMustBeGone: true, legacy: true, note: "known limitation: { ...invalids } rest spread is not eliminated by any bundler, including rolldown with treeshake.propertyReadSideEffects:false + treeshake.unknownGlobalSideEffects:false (see report)" },
+  { label: "esbuild  | legacy spec | IS_DEV=false + IS_PROD=true (IS_PROD ignored)", entry: "tests/fixture-app-old.mjs", runner: esbuild, defines: ["IS_DEV=false", "IS_PROD=true"], devMustBeGone: true, legacy: true, note: "known limitation: { ...invalids } rest spread is not eliminated by any bundler" },
+  { label: "rolldown | legacy spec | IS_DEV=false + IS_PROD=true (IS_PROD ignored)", entry: "tests/fixture-app-old.mjs", runner: rolldown, defines: ["IS_DEV:false", "IS_PROD:true"], devMustBeGone: true, legacy: true, note: "known limitation: { ...invalids } rest spread is not eliminated by any bundler, including rolldown with treeshake.propertyReadSideEffects:false + treeshake.unknownGlobalSideEffects:false" },
 ];
 
 let failures = 0;
@@ -95,16 +95,20 @@ console.log("=== runtime checks (tests/fixture-runner.mjs, tests/fixture-runner-
 
 const RUN_SCENARIOS = [
   { label: "esbuild  | new spec | no defines (dev default)", entry: "tests/fixture-runner.mjs", runner: esbuild, defines: [], expectDev: true, expectThrows: true },
-  { label: "esbuild  | new spec | both defines (prod)", entry: "tests/fixture-runner.mjs", runner: esbuild, defines: ["IS_DEV=false", "IS_PROD=true"], expectDev: false, expectThrows: false },
+  { label: "esbuild  | new spec | IS_DEV=false + IS_PROD=true (prod, IS_PROD ignored)", entry: "tests/fixture-runner.mjs", runner: esbuild, defines: ["IS_DEV=false", "IS_PROD=true"], expectDev: false, expectThrows: false },
+  { label: "esbuild  | new spec | IS_PROD=true only (dev, BREAKING)", entry: "tests/fixture-runner.mjs", runner: esbuild, defines: ["IS_PROD=true"], expectDev: true, expectThrows: true },
   { label: "esbuild  | new spec | only IS_DEV=false (prod)", entry: "tests/fixture-runner.mjs", runner: esbuild, defines: ["IS_DEV=false"], expectDev: false, expectThrows: false },
   { label: "rolldown | new spec | no defines (dev default)", entry: "tests/fixture-runner.mjs", runner: rolldown, defines: [], expectDev: true, expectThrows: true },
-  { label: "rolldown | new spec | both defines (prod)", entry: "tests/fixture-runner.mjs", runner: rolldown, defines: ["IS_DEV:false", "IS_PROD:true"], expectDev: false, expectThrows: false },
+  { label: "rolldown | new spec | IS_DEV=false + IS_PROD=true (prod, IS_PROD ignored)", entry: "tests/fixture-runner.mjs", runner: rolldown, defines: ["IS_DEV:false", "IS_PROD:true"], expectDev: false, expectThrows: false },
+  { label: "rolldown | new spec | IS_PROD=true only (dev, BREAKING)", entry: "tests/fixture-runner.mjs", runner: rolldown, defines: ["IS_PROD:true"], expectDev: true, expectThrows: true },
   { label: "rolldown | new spec | only IS_DEV=false (prod)", entry: "tests/fixture-runner.mjs", runner: rolldown, defines: ["IS_DEV:false"], expectDev: false, expectThrows: false },
   { label: "esbuild  | legacy spec | no defines (dev default)", entry: "tests/fixture-runner-old.mjs", runner: esbuild, defines: [], expectDev: true, expectThrows: true },
-  { label: "esbuild  | legacy spec | both defines (prod)", entry: "tests/fixture-runner-old.mjs", runner: esbuild, defines: ["IS_DEV=false", "IS_PROD=true"], expectDev: false, expectThrows: false },
+  { label: "esbuild  | legacy spec | IS_DEV=false + IS_PROD=true (prod, IS_PROD ignored)", entry: "tests/fixture-runner-old.mjs", runner: esbuild, defines: ["IS_DEV=false", "IS_PROD=true"], expectDev: false, expectThrows: false },
+  { label: "esbuild  | legacy spec | IS_PROD=true only (dev, BREAKING)", entry: "tests/fixture-runner-old.mjs", runner: esbuild, defines: ["IS_PROD=true"], expectDev: true, expectThrows: true },
   { label: "esbuild  | legacy spec | only IS_DEV=false (prod)", entry: "tests/fixture-runner-old.mjs", runner: esbuild, defines: ["IS_DEV=false"], expectDev: false, expectThrows: false },
   { label: "rolldown | legacy spec | no defines (dev default)", entry: "tests/fixture-runner-old.mjs", runner: rolldown, defines: [], expectDev: true, expectThrows: true },
-  { label: "rolldown | legacy spec | both defines (prod)", entry: "tests/fixture-runner-old.mjs", runner: rolldown, defines: ["IS_DEV:false", "IS_PROD:true"], expectDev: false, expectThrows: false },
+  { label: "rolldown | legacy spec | IS_DEV=false + IS_PROD=true (prod, IS_PROD ignored)", entry: "tests/fixture-runner-old.mjs", runner: rolldown, defines: ["IS_DEV:false", "IS_PROD:true"], expectDev: false, expectThrows: false },
+  { label: "rolldown | legacy spec | IS_PROD=true only (dev, BREAKING)", entry: "tests/fixture-runner-old.mjs", runner: rolldown, defines: ["IS_PROD:true"], expectDev: true, expectThrows: true },
   { label: "rolldown | legacy spec | only IS_DEV=false (prod)", entry: "tests/fixture-runner-old.mjs", runner: rolldown, defines: ["IS_DEV:false"], expectDev: false, expectThrows: false },
 ];
 
