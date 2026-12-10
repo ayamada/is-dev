@@ -45,8 +45,8 @@ const APP_SCENARIOS = [
   { label: "rolldown | new spec | IS_DEV=false + IS_PROD=true (IS_PROD ignored)", entry: "tests/fixture-app.mjs", runner: rolldown, defines: ["IS_DEV:false", "IS_PROD:true"], devMustBeGone: true, legacy: false, note: null },
   { label: "rolldown | new spec | IS_DEV=false (single)", entry: "tests/fixture-app.mjs", runner: rolldown, defines: ["IS_DEV:false"], devMustBeGone: true, legacy: false, note: null },
   // legacy spec (assertOnlyValidParams)
-  { label: "esbuild  | legacy spec | IS_DEV=false + IS_PROD=true (IS_PROD ignored)", entry: "tests/fixture-app-old.mjs", runner: esbuild, defines: ["IS_DEV=false", "IS_PROD=true"], devMustBeGone: true, legacy: true, note: "known limitation: { ...invalids } rest spread is not eliminated by any bundler" },
-  { label: "rolldown | legacy spec | IS_DEV=false + IS_PROD=true (IS_PROD ignored)", entry: "tests/fixture-app-old.mjs", runner: rolldown, defines: ["IS_DEV:false", "IS_PROD:true"], devMustBeGone: true, legacy: true, note: "known limitation: { ...invalids } rest spread is not eliminated by any bundler, including rolldown with treeshake.propertyReadSideEffects:false + treeshake.unknownGlobalSideEffects:false" },
+  { label: "esbuild  | legacy spec | IS_DEV=false + IS_PROD=true (IS_PROD ignored)", entry: "tests/fixture-app-old.mjs", runner: esbuild, defines: ["IS_DEV=false", "IS_PROD=true"], devMustBeGone: true, legacy: true, note: "known limitation: { ...invalids } rest spread is not eliminated by rolldown or esbuild" },
+  { label: "rolldown | legacy spec | IS_DEV=false + IS_PROD=true (IS_PROD ignored)", entry: "tests/fixture-app-old.mjs", runner: rolldown, defines: ["IS_DEV:false", "IS_PROD:true"], devMustBeGone: true, legacy: true, note: "known limitation: { ...invalids } rest spread is not eliminated by rolldown or esbuild, including rolldown with treeshake.propertyReadSideEffects:false + treeshake.unknownGlobalSideEffects:false" },
 ];
 
 let failures = 0;
@@ -70,7 +70,7 @@ for (const sc of APP_SCENARIOS) {
   const restSpreadPresent = /\.\.\./.test(output);
   if (sc.legacy) {
     // The legacy spec legitimately leaves the rest spread behind; bundlers do not
-    // eliminate it (verified with rolldown 1.3.4, including with the treeshake
+    // eliminate it (verified with rolldown 1.4.0, including with the treeshake
     // propertyReadSideEffects/unknownGlobalSideEffects options).
     console.log(`    ${restSpreadPresent ? "warn" : "ok  "} issue (2): rest spread ${restSpreadPresent ? "remains (known limitation, not eliminated)" : "eliminated"}`);
   } else {
