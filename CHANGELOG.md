@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## 2.0.1-SNAPSHOT
+## 2.0.1 (2026-12-10)
 
 - docs: `assertOnlyValidParams` note now says rolldown and esbuild (not "any bundler") and states the verified versions
 - docs: `Production Optimization` lists `assertOnlyValidParams2` and notes that the legacy rest spread remains
