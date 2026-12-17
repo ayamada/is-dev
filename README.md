@@ -42,13 +42,16 @@ import { assert } from '@tir.jp/is-dev';
 assert(value > 0, 'value must be positive');
 ```
 
-**When to use `assert`:** The checks are removed from production builds, so:
+**When to use `assert`:** Checks are removed from production builds, so:
 
-- Do not use `assert` (or the other `assert*` functions) to validate external input such as browser input or fetched data. Validate such input explicitly in all builds.
-- Do not use `assert` in decoders or deserializers, where the caller cannot be relied on to validate the input.
-- Do not use `assert` to check computed values that only go wrong with real production data (e.g. `NaN` or `Infinity` results), because development tests may never hit them.
-- Values passed from your own application code are not external, so `assert` is fine for them.
-- Type checks (e.g. "the argument is a number") are fine: if they pass in development, they also pass in production.
+1. Do not use `assert` (or any other `assert*` function) to validate external input, such as browser input or fetched data. Validate such input explicitly in all builds.
+2. Do not use `assert` in decoders or deserializers. Their callers cannot be relied on to validate the input.
+3. Do not use `assert` to check values that production can produce but development tests may never cover, such as computed results that may be `NaN` or `Infinity`. Type checks (e.g. "the argument is a number") are fine.
+4. Values passed in by the application that calls your code are not external, so `assert` is fine for them (unless rule 2 or 3 applies). The library cannot tell where a caller's values came from, so it treats all of them as not external. If your application passes browser input or fetched data to the library, the application must validate and sanitize it before the call.
+
+Otherwise, `assert` is fine.
+
+Arguments with side effects are still evaluated in production builds (verified with esbuild 0.28.2 and rolldown 1.4.0 with `--minify`), so do not put side effects in `assert` arguments.
 
 ### `assertOnlyValidParams(invalids)` (legacy spec)
 
@@ -98,7 +101,11 @@ rolldown app.js --minify --transform.define IS_DEV:false --file out.js
 esbuild app.js --bundle --minify --define:IS_DEV=false --outfile=out.js
 ```
 
-In both cases, `isDev` becomes `false` at compile time, and all `isDev` blocks, `assert` calls, and `assertOnlyValidParams2` calls will be removed from the final bundle. The caller's rest spread used with `assertOnlyValidParams` is not removed (see above).
+In both cases, `isDev` becomes `false` at compile time, and all `isDev` blocks, `assert` calls, and `assertOnlyValidParams2` calls will be removed from the final bundle. The caller's rest spread used with `assertOnlyValidParams` is not removed (see above). Side effects in `assert` arguments are not removed (see `assert` above).
+
+## Testing
+
+Code that branches on `isDev` or `isProd` behaves differently in each build. Test both dev and prod builds of such code. For the prod build, define `IS_DEV` as `false` as shown in [Production Optimization](#production-optimization).
 
 ## License
 

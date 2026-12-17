@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 2.0.2-SNAPSHOT
+
+- docs: `assert` guidance rewritten in English as numbered rules; the library treats all caller-provided values as not external, so validating browser input and fetched data is the application's responsibility
+- docs: `assert` rule for values that production can produce but development tests may never cover (e.g. `NaN`/`Infinity`); type checks remain allowed
+- docs: `Production Optimization` notes that side effects in `assert` arguments are kept (verified with esbuild 0.28.2 and rolldown 1.4.0)
+- docs: add `Testing` section (test dev and prod builds of code that branches on `isDev`/`isProd`)
+- chore: remove the Japanese `assert` usage comment from `index.mjs` (moved to README)
+
 ## 2.0.1 (2026-12-10)
 
 - docs: `assertOnlyValidParams` note now says rolldown and esbuild (not "any bundler") and states the verified versions
