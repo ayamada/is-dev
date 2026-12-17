@@ -1,6 +1,6 @@
 {
   "name": "@tir.jp/is-dev",
-  "version": "2.0.1",
+  "version": "2.0.2-SNAPSHOT",
   "description": "Lightweight environment detection and assertions optimized for tree-shaking and dead code elimination in bundlers like rolldown and esbuild.",
   "keywords": [
     "is-dev",
