@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## 2.0.2-SNAPSHOT (unreleased)
+## 2.0.2 (2026-12-18)
 
 - docs: `assert` guidance rewritten in English as numbered rules; the library treats all caller-provided values as not external, so validating browser input and fetched data is the application's responsibility
 - docs: `assert` rule for values that production can produce but development tests may never cover (e.g. `NaN`/`Infinity`); type checks remain allowed
